@@ -1,0 +1,16 @@
+{
+  "name": "FlowState",
+  "short_name": "FlowState",
+  "description": "A productivity tool built for ADHD brains — visual time, energy-aware tasks, zero guilt.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f0e13",
+  "theme_color": "#7c5cbf",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%237c5cbf'/><text x='50' y='55' text-anchor='middle' fill='white' font-size='24'>∞</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

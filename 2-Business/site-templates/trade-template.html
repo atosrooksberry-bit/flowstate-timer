@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- ============================================================
+    SITE TEMPLATE — Trade / Service Business
+    Built for Ziggy's Autonomous Local Business Website Service
+    ============================================================ -->
+
+  <!-- Meta: Charset & Viewport -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Meta: Description -->
+  <meta name="description" content="[BUSINESS NAME] — Family-owned, licensed & insured. Serving [CITY/AREA] with expert [TRADE] services. Get your free quote today." />
+
+  <!-- Meta: Open Graph -->
+  <meta property="og:title" content="[BUSINESS NAME] — [TRADE] Services" />
+  <meta property="og:description" content="Family-owned, licensed & insured. Serving [CITY/AREA] with expert [TRADE] services. Free estimates available." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://[BUSINESS-DOMAIN].com" />
+  <meta property="og:image" content="https://[BUSINESS-DOMAIN].com/og-image.jpg" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Meta: Theme Color (mobile browser chrome) -->
+  <meta name="theme-color" content="#1e3a5f" />
+
+  <!-- Title -->
+  <title>[BUSINESS NAME] — [TRADE] Services | Serving [CITY/AREA]</title>
+
+  <!-- ============================================================
+    FONTS
+    ============================================================ -->
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- ============================================================
+    STYLESHEETS
+    ============================================================ -->
+  <!-- Tailwind CSS (Play CDN — no build step) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 (Free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- ============================================================
+    CUSTOM CSS — Theme variables + animations + scroll effects
+    ============================================================ -->
+  <style>
+    /* ---------- CSS Custom Properties (easy theme switching) ---------- */
+    :root {
+      --color-primary: #1e3a5f;
+      --color-primary-dark: #142b47;
+      --color-primary-light: #2c5282;
+      --color-accent: #f59e0b;
+      --color-accent-dark: #d97706;
+      --color-accent-light: #fbbf24;
+      --color-white: #ffffff;
+      --color-gray-50: #f8fafc;
+      --color-gray-100: #f1f5f9;
+      --color-gray-200: #e2e8f0;
+      --color-gray-300: #cbd5e1;
+      --color-gray-400: #94a3b8;
+      --color-gray-500: #64748b;
+      --color-gray-600: #475569;
+      --color-gray-700: #334155;
+      --color-gray-800: #1e293b;
+      --color-gray-900: #0f172a;
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --border-radius: 0.5rem;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      --transition-base: all 0.3s ease;
+    }
+
+    /* ---------- Base ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-family);
+      color: var(--color-gray-800);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ---------- Typography hierarchy ---------- */
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    h1 { font-size: clamp(2.25rem, 5vw, 3.75rem); }
+    h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
+    h3 { font-size: clamp(1.25rem, 2.5vw, 1.5rem); }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .section-title h2 {
+      color: var(--color-primary);
+      position: relative;
+      display: inline-block;
+    }
+
+    .section-title h2::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 4px;
+      background: var(--color-accent);
+      margin: 0.75rem auto 0;
+      border-radius: 2px;
+    }
+
+    .section-title p {
+      color: var(--color-gray-500);
+      margin-top: 0.75rem;
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ---------- Sticky Nav ---------- */
+    .site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      padding: 1rem 0;
+      transition: var(--transition-base);
+    }
+
+    .site-nav.scrolled {
+      background: rgba(30, 58, 95, 0.97);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-lg);
+      padding: 0.6rem 0;
+    }
+
+    .nav-link {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: var(--transition-base);
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--color-accent);
+      transition: var(--transition-base);
+    }
+
+    .nav-link:hover {
+      color: var(--color-white);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      font-family: var(--font-family);
+      font-weight: 600;
+      font-size: 1rem;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--transition-base);
+      line-height: 1;
+    }
+
+    .btn:hover {
+      transform: scale(1.04);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-primary {
+      background: var(--color-accent);
+      color: var(--color-gray-900);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-accent-dark);
+      color: var(--color-white);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--color-white);
+      border: 2px solid var(--color-white);
+    }
+
+    .btn-outline:hover {
+      background: var(--color-white);
+      color: var(--color-primary);
+    }
+
+    .btn-dark {
+      background: var(--color-primary);
+      color: var(--color-white);
+    }
+
+    .btn-dark:hover {
+      background: var(--color-primary-light);
+    }
+
+    /* ---------- Cards ---------- */
+    .card {
+      background: var(--color-white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-md);
+      padding: 2rem;
+      transition: var(--transition-base);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* ---------- Service Card ---------- */
+    .service-card {
+      text-align: center;
+      padding: 2.5rem 1.75rem;
+    }
+
+    .service-card .icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 72px;
+      height: 72px;
+      border-radius: 9999px;
+      background: var(--color-gray-100);
+      color: var(--color-primary);
+      font-size: 1.75rem;
+      margin-bottom: 1.25rem;
+      transition: var(--transition-base);
+    }
+
+    .service-card:hover .icon-wrap {
+      background: var(--color-primary);
+      color: var(--color-white);
+      transform: scale(1.1);
+    }
+
+    .service-card h3 {
+      color: var(--color-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .service-card p {
+      color: var(--color-gray-500);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* ---------- Gallery ---------- */
+    .gallery-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--border-radius);
+      background: var(--color-gray-200);
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+
+    .gallery-card:hover {
+      transform: scale(1.03);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .gallery-card .gallery-icon {
+      font-size: 3rem;
+      color: var(--color-gray-400);
+      transition: var(--transition-base);
+    }
+
+    .gallery-card:hover .gallery-icon {
+      color: var(--color-accent);
+    }
+
+    .gallery-card .gallery-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(30, 58, 95, 0.85));
+      color: var(--color-white);
+      padding: 1.5rem 1rem 0.75rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ---------- Testimonial Card ---------- */
+    .testimonial-card {
+      background: var(--color-white);
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      transition: var(--transition-base);
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .testimonial-card .quote-icon {
+      color: var(--color-accent);
+      font-size: 1.5rem;
+      opacity: 0.5;
+      margin-bottom: 0.75rem;
+    }
+
+    .testimonial-card .stars {
+      color: var(--color-accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .testimonial-card blockquote {
+      color: var(--color-gray-600);
+      font-style: italic;
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .testimonial-card .author {
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    /* ---------- Contact Form ---------- */
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      font-family: var(--font-family);
+      font-size: 1rem;
+      border: 2px solid var(--color-gray-200);
+      border-radius: var(--border-radius);
+      background: var(--color-white);
+      transition: var(--transition-base);
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      border-color: var(--color-primary-light);
+      box-shadow: 0 0 0 3px rgba(44, 82, 130, 0.15);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 130px;
+    }
+
+    /* ---------- Map Placeholder ---------- */
+    .map-container {
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      border-radius: var(--border-radius);
+      overflow: hidden;
+    }
+
+    .map-container iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      border: 0;
+    }
+
+    /* ---------- Footer ---------- */
+    .site-footer a {
+      transition: var(--transition-base);
+    }
+
+    .site-footer a:hover {
+      color: var(--color-accent) !important;
+    }
+
+    /* ---------- Mobile Hamburger ---------- */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 26px;
+      height: 3px;
+      background: var(--color-white);
+      border-radius: 2px;
+      transition: var(--transition-base);
+    }
+
+    .hamburger.active span:nth-child(1) {
+      transform: translateY(8px) rotate(45deg);
+    }
+
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger.active span:nth-child(3) {
+      transform: translateY(-8px) rotate(-45deg);
+    }
+
+    /* ---------- Mobile Styles ---------- */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--color-primary-dark);
+        flex-direction: column;
+        padding: 1rem;
+        gap: 0.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .nav-links a:last-child {
+        border-bottom: none;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+    }
+
+    /* ---------- Animations ---------- */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: fadeInUp 0.6s ease forwards;
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+    SECTION: NAVIGATION (Sticky)
+    ============================================================ -->
+  <nav class="site-nav" id="siteNav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <!-- Logo / Business Name -->
+      <a href="#hero" class="text-white font-bold text-xl tracking-tight" style="font-family: var(--font-family);">
+        <span class="text-[var(--color-accent)]">[</span>BUSINESS<span class="text-[var(--color-accent)]">]</span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="nav-links flex items-center gap-6" id="navLinks">
+        <a href="#about" class="nav-link">About</a>
+        <a href="#services" class="nav-link">Services</a>
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#testimonials" class="nav-link">Testimonials</a>
+        <a href="#contact" class="nav-link">Contact</a>
+        <a href="#contact" class="btn btn-primary text-sm !py-2 !px-5" style="display: inline-flex;">
+          <i class="fa-solid fa-phone"></i> Free Quote
+        </a>
+      </div>
+
+      <!-- Mobile Hamburger -->
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+    SECTION 1: HERO
+    ============================================================ -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center text-center px-4 overflow-hidden">
+    <!-- Background gradient overlay -->
+    <div class="absolute inset-0" style="background: linear-gradient(135deg, #1e3a5f 0%, #142b47 50%, #0f1f33 100%);"></div>
+    <!-- Subtle pattern overlay -->
+    <div class="absolute inset-0 opacity-[0.04]" style="background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");"></div>
+
+    <div class="relative z-10 max-w-4xl mx-auto animate-in">
+      <p class="text-[var(--color-accent)] font-semibold text-sm sm:text-base uppercase tracking-[0.15em] mb-4">
+        <i class="fa-solid fa-certificate mr-2"></i>Licensed &amp; Insured
+      </p>
+      <h1 class="text-white font-extrabold mb-6 leading-tight">
+        [BUSINESS NAME]
+      </h1>
+      <p class="text-white/80 text-lg sm:text-xl md:text-2xl max-w-2xl mx-auto mb-10 font-light">
+        [Tagline — e.g., "Serving [CITY] with Expert [TRADE] Services You Can Trust"]
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#contact" class="btn btn-primary text-lg !px-10 !py-4">
+          <i class="fa-solid fa-file-invoice"></i> Get a Free Quote
+        </a>
+        <a href="#services" class="btn btn-outline text-lg !px-10 !py-4">
+          <i class="fa-solid fa-chevron-down"></i> Our Services
+        </a>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/40 animate-bounce">
+      <i class="fa-solid fa-chevron-down text-xl"></i>
+    </div>
+  </section>
+
+  <!-- ============================================================
+    SECTION 2: ABOUT
+    ============================================================ -->
+  <section id="about" class="py-20 lg:py-28" style="background: var(--color-gray-50);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+
+        <!-- Left Column: Text -->
+        <div>
+          <span class="text-[var(--color-accent)] font-semibold text-sm uppercase tracking-widest">
+            <i class="fa-solid fa-circle-info mr-2"></i>About Us
+          </span>
+          <h2 class="text-[var(--color-primary)] mt-2 mb-6">
+            Family-Owned. <span class="text-[var(--color-accent)]">Trusted.</span> Reliable.
+          </h2>
+          <div class="space-y-4 text-gray-600 leading-relaxed">
+            <p>
+              [BUSINESS NAME] is a family-owned and operated [trade] company serving [CITY/AREA] and the surrounding communities. 
+              With over [X] years of experience, we've built our reputation on quality craftsmanship, honest pricing, and 
+              unbeatable customer service.
+            </p>
+            <p>
+              We are fully licensed and insured, so you can rest easy knowing your project is in capable hands. 
+              Whether it's a small repair or a major renovation, we treat every job like it's our own home.
+            </p>
+            <p>
+              <strong>Our promise:</strong> Show up on time. Do the job right. Clean up after ourselves. 
+              That's the [BUSINESS NAME] difference.
+            </p>
+          </div>
+
+          <!-- Trust badges -->
+          <div class="flex flex-wrap gap-6 mt-8">
+            <div class="flex items-center gap-2 text-gray-600">
+              <i class="fa-solid fa-shield-halved text-[var(--color-primary)] text-lg"></i>
+              <span class="font-medium text-sm">Licensed &amp; Insured</span>
+            </div>
+            <div class="flex items-center gap-2 text-gray-600">
+              <i class="fa-solid fa-calendar-check text-[var(--color-primary)] text-lg"></i>
+              <span class="font-medium text-sm">[X]+ Years Serving</span>
+            </div>
+            <div class="flex items-center gap-2 text-gray-600">
+              <i class="fa-solid fa-star text-[var(--color-accent)] text-lg"></i>
+              <span class="font-medium text-sm">[X]+ 5-Star Reviews</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Decorative / Icon element -->
+        <div class="flex items-center justify-center">
+          <div class="relative w-full max-w-md aspect-square flex items-center justify-center">
+            <!-- Decorative circle -->
+            <div class="absolute inset-0 rounded-full opacity-10" style="background: radial-gradient(circle, var(--color-primary) 0%, transparent 70%);"></div>
+            <!-- Icon cluster -->
+            <div class="relative z-10 grid grid-cols-2 gap-6">
+              <div class="flex flex-col items-center gap-3 p-6 rounded-2xl bg-white shadow-lg">
+                <i class="fa-solid fa-wrench text-4xl" style="color: var(--color-primary);"></i>
+                <span class="text-sm font-semibold text-gray-500">Quality Work</span>
+              </div>
+              <div class="flex flex-col items-center gap-3 p-6 rounded-2xl bg-white shadow-lg">
+                <i class="fa-solid fa-thumbs-up text-4xl" style="color: var(--color-accent);"></i>
+                <span class="text-sm font-semibold text-gray-500">Satisfaction</span>
+              </div>
+              <div class="flex flex-col items-center gap-3 p-6 rounded-2xl bg-white shadow-lg">
+                <i class="fa-solid fa-clock text-4xl" style="color: var(--color-primary);"></i>
+                <span class="text-sm font-semibold text-gray-500">On Time</span>
+              </div>
+              <div class="flex flex-col items-center gap-3 p-6 rounded-2xl bg-white shadow-lg">
+                <i class="fa-solid fa-hand-holding-dollar text-4xl" style="color: var(--color-accent);"></i>
+                <span class="text-sm font-semibold text-gray-500">Fair Pricing</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+    SECTION 3: SERVICES
+    ============================================================ -->
+  <section id="services" class="py-20 lg:py-28" style="background: var(--color-white);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Title -->
+      <div class="section-title">
+        <span class="text-[var(--color-accent)] font-semibold text-sm uppercase tracking-widest">
+          <i class="fa-solid fa-toolbox mr-2"></i>What We Do
+        </span>
+        <h2>Our [TRADE] Services</h2>
+        <p>We offer a full range of professional [trade] services to meet your needs — big or small.</p>
+      </div>
+
+      <!-- Services Grid (3 cols desktop, 2 tablet, 1 mobile) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+
+        <!-- Service 1 -->
+        <div class="card service-card animate-in delay-1">
+          <div class="icon-wrap">
+            <i class="fa-solid fa-hammer"></i>
+          </div>
+          <h3>[Service 1 Name]</h3>
+          <p>Brief description of this service. What it includes and why customers choose us for it.</p>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="card service-card animate-in delay-2">
+          <div class="icon-wrap">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+          </div>
+          <h3>[Service 2 Name]</h3>
+          <p>Brief description of this service. What it includes and why customers choose us for it.</p>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="card service-card animate-in delay-3">
+          <div class="icon-wrap">
+            <i class="fa-solid fa-paint-roller"></i>
+          </div>
+          <h3>[Service 3 Name]</h3>
+          <p>Brief description of this service. What it includes and why customers choose us for it.</p>
+        </div>
+
+        <!-- Service 4 -->
+        <div class="card service-card animate-in delay-1">
+          <div class="icon-wrap">
+            <i class="fa-solid fa-tree"></i>
+          </div>
+          <h3>[Service 4 Name]</h3>
+          <p>Brief description of this service. What it includes and why customers choose us for it.</p>
+        </div>
+
+        <!-- Service 5 -->
+        <div class="card service-card animate-in delay-2">
+          <div class="icon-wrap">
+            <i class="fa-solid fa-truck"></i>
+          </div>
+          <h3>[Service 5 Name]</h3>
+          <p>Brief description of this service. What it includes and why customers choose us for it.</p>
+        </div>
+
+        <!-- Service 6 -->
+        <div class="card service-card animate-in delay-3">
+          <div class="icon-wrap">
+            <i class="fa-solid fa-broom"></i>
+          </div>
+          <h3>[Service 6 Name]</h3>
+          <p>Brief description of this service. What it includes and why customers choose us for it.</p>
+        </div>
+
+      </div>
+
+      <!-- Bottom CTA -->
+      <div class="text-center mt-12">
+        <p class="text-gray-500 mb-4">Don't see what you need? We do custom work too.</p>
+        <a href="#contact" class="btn btn-dark">
+          <i class="fa-solid fa-message"></i> Ask About Your Project
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+    SECTION 4: GALLERY / WORK SAMPLES
+    ============================================================ -->
+  <section id="gallery" class="py-20 lg:py-28" style="background: var(--color-gray-50);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Title -->
+      <div class="section-title">
+        <span class="text-[var(--color-accent)] font-semibold text-sm uppercase tracking-widest">
+          <i class="fa-solid fa-images mr-2"></i>Our Work
+        </span>
+        <h2>Recent Projects</h2>
+        <p>Take a look at some of our recent work. We take pride in every project we complete.</p>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+
+        <!-- Gallery Item 1 -->
+        <div class="gallery-card animate-in delay-1">
+          <div class="gallery-icon">
+            <i class="fa-regular fa-image"></i>
+          </div>
+          <span class="gallery-label">Before</span>
+        </div>
+
+        <!-- Gallery Item 2 -->
+        <div class="gallery-card animate-in delay-2">
+          <div class="gallery-icon">
+            <i class="fa-regular fa-image"></i>
+          </div>
+          <span class="gallery-label">After</span>
+        </div>
+
+        <!-- Gallery Item 3 -->
+        <div class="gallery-card animate-in delay-3">
+          <div class="gallery-icon">
+            <i class="fa-regular fa-image"></i>
+          </div>
+          <span class="gallery-label">Project 3</span>
+        </div>
+
+        <!-- Gallery Item 4 -->
+        <div class="gallery-card animate-in delay-4">
+          <div class="gallery-icon">
+            <i class="fa-regular fa-image"></i>
+          </div>
+          <span class="gallery-label">Project 4</span>
+        </div>
+
+      </div>
+
+      <!-- CTA -->
+      <div class="text-center mt-10">
+        <a href="#contact" class="btn btn-dark">
+          <i class="fa-solid fa-camera"></i> See More From Our Portfolio
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+    SECTION 5: TESTIMONIALS
+    ============================================================ -->
+  <section id="testimonials" class="py-20 lg:py-28 relative overflow-hidden">
+    <!-- Dark background section -->
+    <div class="absolute inset-0" style="background: linear-gradient(135deg, #1e3a5f 0%, #142b47 100%);"></div>
+    <div class="absolute inset-0 opacity-[0.03]" style="background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Title (light variant) -->
+      <div class="section-title">
+        <span class="text-[var(--color-accent)] font-semibold text-sm uppercase tracking-widest">
+          <i class="fa-solid fa-star mr-2"></i>Testimonials
+        </span>
+        <h2 style="color: var(--color-white);">What Our Customers Say</h2>
+        <p style="color: rgba(255, 255, 255, 0.65);">Don't just take our word for it. Here's what our clients have to say.</p>
+      </div>
+
+      <!-- Testimonials Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+
+        <!-- Testimonial 1 -->
+        <div class="testimonial-card animate-in delay-1">
+          <div class="quote-icon"><i class="fa-solid fa-quote-left"></i></div>
+          <div class="stars">
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <blockquote>
+            "[BUSINESS NAME] did an amazing job on our [project type]. They were professional, on time, and the quality exceeded our expectations. Highly recommend!"
+          </blockquote>
+          <div class="author">— [Customer Name]</div>
+          <div class="text-xs text-gray-400 mt-1">Serving Since 2024</div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="testimonial-card animate-in delay-2">
+          <div class="quote-icon"><i class="fa-solid fa-quote-left"></i></div>
+          <div class="stars">
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <blockquote>
+            "I've worked with a lot of contractors over the years, and [BUSINESS NAME] stands out for their communication and attention to detail. They actually care."
+          </blockquote>
+          <div class="author">— [Customer Name]</div>
+          <div class="text-xs text-gray-400 mt-1">Serving Since 2023</div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="testimonial-card animate-in delay-3">
+          <div class="quote-icon"><i class="fa-solid fa-quote-left"></i></div>
+          <div class="stars">
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star-half-alt"></i>
+          </div>
+          <blockquote>
+            "Fair pricing, great work, and they cleaned up every last bit of debris when they were done. Couldn't ask for more. Will definitely call them again."
+          </blockquote>
+          <div class="author">— [Customer Name]</div>
+          <div class="text-xs text-gray-400 mt-1">Serving Since 2024</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+    SECTION 6: CONTACT
+    ============================================================ -->
+  <section id="contact" class="py-20 lg:py-28" style="background: var(--color-white);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Title -->
+      <div class="section-title">
+        <span class="text-[var(--color-accent)] font-semibold text-sm uppercase tracking-widest">
+          <i class="fa-solid fa-envelope mr-2"></i>Get In Touch
+        </span>
+        <h2>Ready for Your Free Quote?</h2>
+        <p>Fill out the form below, give us a call, or stop by. We'll get back to you within 24 hours.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+
+        <!-- Left: Contact Form -->
+        <div>
+          <form action="https://formspree.io/f/PLACEHOLDER" method="POST" class="space-y-5">
+            <!-- Name -->
+            <div>
+              <label for="form-name" class="block text-sm font-medium text-gray-700 mb-1">Full Name <span class="text-red-500">*</span></label>
+              <input type="text" id="form-name" name="name" required placeholder="John Doe"
+                     class="form-input" />
+            </div>
+
+            <!-- Email -->
+            <div>
+              <label for="form-email" class="block text-sm font-medium text-gray-700 mb-1">Email Address <span class="text-red-500">*</span></label>
+              <input type="email" id="form-email" name="email" required placeholder="john@example.com"
+                     class="form-input" />
+            </div>
+
+            <!-- Phone -->
+            <div>
+              <label for="form-phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+              <input type="tel" id="form-phone" name="phone" placeholder="(555) 123-4567"
+                     class="form-input" />
+            </div>
+
+            <!-- Message -->
+            <div>
+              <label for="form-message" class="block text-sm font-medium text-gray-700 mb-1">Tell Us About Your Project <span class="text-red-500">*</span></label>
+              <textarea id="form-message" name="message" required
+                        placeholder="Describe what you need done, approximate size/location, and any questions you have..."
+                        class="form-textarea"></textarea>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-primary w-full !py-4 !text-lg">
+              <i class="fa-solid fa-paper-plane"></i> Send Message
+            </button>
+
+            <!-- Formspree redirect note (hidden) -->
+            <p class="text-xs text-gray-400 text-center">
+              We'll never share your information. Responses within 24 hours.
+            </p>
+          </form>
+        </div>
+
+        <!-- Right: Contact Info + Map -->
+        <div class="space-y-8">
+          <!-- Quick contact cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="card !p-5 flex items-center gap-4">
+              <div class="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-xl" style="color: var(--color-primary);">
+                <i class="fa-solid fa-phone"></i>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold">Call Us</p>
+                <a href="tel:[PHONE_NUMBER]" class="font-semibold text-gray-800 hover:text-[var(--color-primary)] transition-colors">
+                  [PHONE_NUMBER]
+                </a>
+              </div>
+            </div>
+            <div class="card !p-5 flex items-center gap-4">
+              <div class="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-xl" style="color: var(--color-primary);">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold">Email Us</p>
+                <a href="mailto:[EMAIL]" class="font-semibold text-gray-800 hover:text-[var(--color-primary)] transition-colors break-all">
+                  [EMAIL]
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="card !p-5 flex items-center gap-4">
+              <div class="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-xl" style="color: var(--color-primary);">
+                <i class="fa-solid fa-location-dot"></i>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold">Service Area</p>
+                <p class="font-semibold text-gray-800">[CITY/AREA] &amp; Surrounding</p>
+              </div>
+            </div>
+            <div class="card !p-5 flex items-center gap-4">
+              <div class="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-xl" style="color: var(--color-primary);">
+                <i class="fa-solid fa-clock"></i>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold">Hours</p>
+                <p class="font-semibold text-gray-800">Mon–Sat, 7AM–7PM</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Google Maps Embed (placeholder: Jackson, MI) -->
+          <div class="map-container shadow-lg">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d95273.50393482097!2d-84.44924517147628!3d42.24587056770234!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x883d48e1c6b8bf7d%3A0x5f0e3d3a3b4c5d6e!2sJackson%2C%20MI!5e0!3m2!1sen!2sus!4v1680000000000"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Service area map — Jackson, MI">
+            </iframe>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+    SECTION 7: FOOTER
+    ============================================================ -->
+  <footer class="site-footer" style="background: var(--color-gray-900); color: rgba(255, 255, 255, 0.7);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        <!-- Brand column -->
+        <div>
+          <h4 class="text-white font-bold text-lg mb-3">
+            <span class="text-[var(--color-accent)]">[</span>BUSINESS<span class="text-[var(--color-accent)]">]</span>
+          </h4>
+          <p class="text-sm leading-relaxed">
+            Family-owned, licensed &amp; insured. Serving [CITY/AREA] with expert [trade] services since [YEAR].
+          </p>
+          <div class="flex gap-4 mt-4">
+            <!-- Social links (replace # with actual URLs) -->
+            <a href="#" class="text-gray-400 hover:text-white transition-colors text-xl" aria-label="Facebook">
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors text-xl" aria-label="Instagram">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors text-xl" aria-label="Google Business">
+              <i class="fa-brands fa-google"></i>
+            </a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors text-xl" aria-label="Yelp">
+              <i class="fa-brands fa-yelp"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick links -->
+        <div>
+          <h4 class="text-white font-semibold mb-3">Quick Links</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#about" class="text-gray-400 hover:text-white transition-colors">About Us</a></li>
+            <li><a href="#services" class="text-gray-400 hover:text-white transition-colors">Services</a></li>
+            <li><a href="#gallery" class="text-gray-400 hover:text-white transition-colors">Gallery</a></li>
+            <li><a href="#testimonials" class="text-gray-400 hover:text-white transition-colors">Testimonials</a></li>
+            <li><a href="#contact" class="text-gray-400 hover:text-white transition-colors">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact info -->
+        <div>
+          <h4 class="text-white font-semibold mb-3">Contact</h4>
+          <ul class="space-y-2 text-sm">
+            <li>
+              <i class="fa-solid fa-phone mr-2 text-[var(--color-accent)]"></i>
+              <a href="tel:[PHONE_NUMBER]" class="text-gray-400 hover:text-white transition-colors">[PHONE_NUMBER]</a>
+            </li>
+            <li>
+              <i class="fa-solid fa-envelope mr-2 text-[var(--color-accent)]"></i>
+              <a href="mailto:[EMAIL]" class="text-gray-400 hover:text-white transition-colors">[EMAIL]</a>
+            </li>
+            <li>
+              <i class="fa-solid fa-location-dot mr-2 text-[var(--color-accent)]"></i>
+              <span class="text-gray-400">Serving [CITY/AREA]</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="border-t border-gray-700/50 mt-10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+        <p>&copy; <span id="copyrightYear">2026</span> [BUSINESS NAME]. All rights reserved.</p>
+        <p>
+          Website by <a href="https://[YOUR-BRAND].com" class="text-[var(--color-accent)] hover:text-[var(--color-accent-light)] transition-colors font-medium">[Your Brand]</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+    JAVASCRIPT — Nav scroll, mobile menu, copyright year
+    ============================================================ -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---- Sticky nav: toggle .scrolled class ----
+      const nav = document.getElementById('siteNav');
+      let lastScrollY = 0;
+
+      function onScroll() {
+        const scrollY = window.scrollY;
+        if (scrollY > 60) {
+          nav.classList.add('scrolled');
+        } else {
+          nav.classList.remove('scrolled');
+        }
+        lastScrollY = scrollY;
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      // Check initial state
+      onScroll();
+
+      // ---- Mobile hamburger menu ----
+      const hamburger = document.getElementById('hamburgerBtn');
+      const navLinks = document.getElementById('navLinks');
+
+      hamburger.addEventListener('click', function () {
+        this.classList.toggle('active');
+        navLinks.classList.toggle('open');
+      });
+
+      // Close mobile menu on link click
+      navLinks.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          hamburger.classList.remove('active');
+          navLinks.classList.remove('open');
+        });
+      });
+
+      // ---- Auto-update copyright year ----
+      document.getElementById('copyrightYear').textContent = new Date().getFullYear();
+
+    })();
+  </script>
+
+</body>
+</html>

@@ -7,6 +7,10 @@
 Thumbs.db
 desktop.ini
 
+# Backup codes / secrets
+.ls-backup-codes
+*.env
+
 # IDE files
 .vscode/
 .idea/

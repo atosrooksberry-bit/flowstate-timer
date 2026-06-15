@@ -53,6 +53,17 @@ workspace/
 - **Strategy:** Don't train from scratch — fine-tune open-weight models. LoRA + probabilistic verification + staking/slashing
 - **Next:** Rez decides if he wants to pursue white paper
 
+### FlowState — ADHD Visual Time Timer
+- **Status:** Prototype built, iterating
+- **Files:** `adhd-tool/`, `ref-2026-06-12-adhd-app.md`
+- **Product:** A visual time blindness timer — shrinking ring + time blocks that translate clock time into something an ADHD brain can feel
+- **Key design principles:** Zero guilt (no streaks, no alarms), sensory-friendly dark UI, one-time purchase (no subscription)
+- **Monetization:** Free tier (15min max, basic) + premium license unlock (~$4.99 one-time via Lemon Squeezy)
+- **Platform:** PWA first (Rez has Pixel 7). Skip native app stores until validated.
+- **Target users:** ADHD adults, parents of ADHD kids, therapists/coaches recommending tools
+- **Marketing angle:** Not a productivity app — a *perception aid* that translates clock time into something the brain can feel
+- **Next:** Add settings panel + license key entry + premium feature gates. Set up Lemon Squeezy product.
+
 ---
 
 ## ⚙️ Systems & Workflows
@@ -68,13 +79,17 @@ workspace/
 - Logs: conversations, decisions, action items, ideas, files, carry-over
 - Nightly cron reviews daily note and updates MEMORY.md
 
-### Nightly Knowledge Review
-- Cron job runs nightly (isolated session)
-- Reads daily note + recent memory + reference docs
-- Distills into MEMORY.md updates
-- Archives completed projects
+### Nightly Git Backup
+- Windows Task Scheduler runs `nightly-backup.ps1` at 2:00 AM daily
+- Simple git add + commit with date stamp. No LLM, no OpenClaw dependency.
+- Replaces the old cron-based Nightly Knowledge Review which kept failing in isolated sessions
+
+### Knowledge Review (Conversational)
+- Happens naturally during chat sessions instead of via cron
+- I read files, check memory, and update things when we're talking rather than failing in isolated sessions
 
 ---
 
 ## 📅 Significant Dates
 - **2026-06-12:** System creation day. KB setup, Jackson research, folder structure, nightly cron.
+- **2026-06-13:** FlowState app prototype built. Nightly cron replaced with Windows Task Scheduler.

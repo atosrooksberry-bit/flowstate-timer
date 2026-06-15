@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f0e13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>FlowState — Visual Timer</title>
+<style>
+  /* ═══════════════════════════════════════
+     FLOWSTATE — Visual Time Blindness Timer
+     One feature. Done exceptionally well.
+     ═══════════════════════════════════════ */
+
+  :root {
+    --bg: #0f0e13;
+    --bg-card: #1a1823;
+    --bg-card-hover: #24212f;
+    --text: #e8e5ee;
+    --text-dim: #8b86a3;
+    --text-bright: #f0edf6;
+    --primary: #7c5cbf;
+    --primary-glow: rgba(124,92,191,0.3);
+    --teal: #4ecdc4;
+    --amber: #edb458;
+    --coral: #ff6b6b;
+    --green: #51cf66;
+    --radius: 20px;
+    --radius-sm: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --transition: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%; overflow: hidden;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+
+  /* ═══ LAYOUT ═══ */
+  #app {
+    display: flex; flex-direction: column;
+    height: 100%; max-width: 420px; margin: 0 auto;
+    position: relative;
+    padding: 0 16px;
+  }
+
+  header {
+    padding: 28px 0 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
+    background: linear-gradient(135deg, var(--primary), var(--teal));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header-premium-badge {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.5px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, var(--primary), var(--teal));
+    color: white; padding: 2px 8px; border-radius: 10px;
+    margin-left: 6px; vertical-align: middle;
+    -webkit-text-fill-color: white;
+  }
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    background: var(--bg-card); border: none; color: var(--text-dim);
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; cursor: pointer; transition: var(--transition);
+  }
+  .icon-btn:hover { background: var(--bg-card-hover); color: var(--text); }
+
+  main {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px; padding: 4px 0;
+  }
+
+  /* ═══════════════════════════════════════
+     THE RING — The main event
+     ═══════════════════════════════════════ */
+
+  .ring-wrapper {
+    position: relative; width: 280px; height: 280px;
+    flex-shrink: 0;
+  }
+  .ring-wrapper svg {
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+    filter: drop-shadow(0 0 20px var(--primary-glow));
+  }
+
+  .ring-bg {
+    fill: none; stroke: rgba(255,255,255,0.04);
+    stroke-width: 8;
+  }
+  .ring-progress {
+    fill: none; stroke-width: 8;
+    stroke-linecap: round;
+    stroke: var(--teal);
+    transition: stroke-dashoffset 0.4s ease, stroke 0.6s ease;
+  }
+
+  /* ═══ TIME LABEL (center of ring) ═══ */
+  .ring-label {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+  }
+  .ring-label .time-num {
+    font-size: 48px; font-weight: 200;
+    color: var(--text-bright);
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+  .ring-label .time-unit {
+    font-size: 18px; font-weight: 300;
+    color: var(--text-dim);
+    display: block; margin-top: 2px;
+  }
+  .ring-label .time-words {
+    font-size: 13px; font-weight: 400;
+    color: var(--text-dim);
+    margin-top: 6px;
+    transition: var(--transition);
+  }
+
+  /* ═══ TIME BLOCKS (visual segments) ═══ */
+  .blocks-wrapper {
+    width: 100%; max-width: 300px;
+    margin: 4px auto 8px;
+    display: flex; gap: 3px;
+    flex-shrink: 0;
+  }
+  .block {
+    flex: 1; height: 6px; border-radius: 3px;
+    background: rgba(255,255,255,0.06);
+    transition: background 0.3s ease, transform 0.2s ease;
+  }
+  .block.filled { background: var(--teal); }
+  .block.active { background: var(--amber); transform: scaleY(1.6); }
+  .block.gone { background: transparent; }
+
+  /* ═══ TIME BAR (secondary visual) ═══ */
+  .bar-wrapper {
+    width: 100%; max-width: 300px;
+    flex-shrink: 0;
+  }
+  .bar {
+    height: 4px; border-radius: 2px;
+    background: rgba(255,255,255,0.05);
+    overflow: hidden;
+    transition: opacity 0.3s;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 2px; width: 0%;
+    transition: width 0.4s ease, background 0.5s ease;
+    background: var(--teal);
+  }
+  .bar-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text-dim); margin-top: 4px;
+  }
+
+  /* ═══ PRESETS ═══ */
+  .presets {
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+    flex-shrink: 0; margin: 2px 0;
+  }
+  .preset-btn {
+    background: var(--bg-card); border: 1px solid transparent;
+    color: var(--text-dim); padding: 8px 16px;
+    border-radius: 20px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: var(--transition);
+  }
+  .preset-btn:hover { background: var(--bg-card-hover); color: var(--text); }
+  .preset-btn.active {
+    border-color: var(--primary); color: var(--text-bright);
+    background: rgba(124,92,191,0.12);
+  }
+  .preset-btn .premium-lock {
+    display: inline-block; font-size: 10px; margin-left: 2px;
+    opacity: 0.5; vertical-align: middle;
+  }
+  .preset-btn.locked {
+    opacity: 0.5; cursor: pointer;
+  }
+  .preset-btn.locked:hover {
+    border-color: var(--amber); color: var(--amber);
+  }
+  .preset-btn.locked:hover .premium-lock {
+    opacity: 1;
+  }
+
+  /* ═══ CONTROLS ═══ */
+  .controls {
+    display: flex; gap: 14px; align-items: center;
+    flex-shrink: 0; margin: 4px 0;
+  }
+  .ctrl-btn {
+    background: none; border: none; color: var(--text-dim);
+    width: 44px; height: 44px; border-radius: 50%;
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+  }
+  .ctrl-btn:hover { color: var(--text); background: var(--bg-card); }
+  .ctrl-btn.primary {
+    background: var(--primary); color: white;
+    width: 60px; height: 60px; font-size: 24px;
+    box-shadow: 0 4px 20px rgba(124,92,191,0.35);
+  }
+  .ctrl-btn.primary:hover { filter: brightness(1.12); transform: scale(1.03); }
+  .ctrl-btn.primary:active { transform: scale(0.95); }
+
+  /* ═══ COMPLETION STATE ═══ */
+  .completed .ring-progress { stroke: var(--green) !important; }
+  .completed .ring-label .time-num {
+    animation: pulseFloat 1s ease 3;
+    color: var(--green);
+  }
+  @keyframes pulseFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-6px) scale(1.08); }
+  }
+  .completed .ring-wrapper svg {
+    filter: drop-shadow(0 0 30px rgba(81,207,102,0.3));
+  }
+
+  /* ═══ FLOATING DETAILS (custom duration) ═══ */
+  .custom-field {
+    display: none; gap: 8px; align-items: center;
+    flex-shrink: 0;
+    background: var(--bg-card);
+    padding: 8px 16px; border-radius: var(--radius-sm);
+    border: 1px solid rgba(255,255,255,0.06);
+    margin: 2px 0;
+  }
+  .custom-field.open { display: flex; }
+  .custom-field input {
+    width: 60px; padding: 6px 8px;
+    background: var(--bg); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px; color: var(--text);
+    font-size: 15px; text-align: center;
+    outline: none; font-family: var(--font);
+  }
+  .custom-field input:focus { border-color: var(--primary); }
+  .custom-field span { font-size: 13px; color: var(--text-dim); }
+  .custom-field .apply-btn {
+    background: var(--primary); border: none; color: white;
+    padding: 6px 14px; border-radius: 8px;
+    font-size: 13px; cursor: pointer;
+    transition: var(--transition);
+  }
+  .custom-field .apply-btn:hover { filter: brightness(1.1); }
+  .custom-field .free-prompt {
+    font-size: 11px; color: var(--amber);
+    display: none;
+  }
+  .custom-field .free-prompt.visible { display: inline; }
+
+  /* ═══ RESPONSIVE ═══ */
+  @media (max-width: 400px) {
+    .ring-wrapper { width: 220px; height: 220px; }
+    .ring-label .time-num { font-size: 38px; }
+    .ring-label .time-unit { font-size: 15px; }
+  }
+  @media (max-height: 640px) {
+    .ring-wrapper { width: 180px; height: 180px; }
+    .ring-label .time-num { font-size: 32px; }
+    header { padding: 16px 0 4px; }
+    main { gap: 0; }
+    .blocks-wrapper { margin: 0 auto 4px; }
+  }
+
+  /* ═══ SETTINGS / PREMIUM ═══ */
+  #settingsOverlay,
+  #upgradeOverlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+    z-index: 50; align-items: flex-end; justify-content: center;
+  }
+  #settingsOverlay.open,
+  #upgradeOverlay.open { display: flex; }
+
+  .sheet-panel {
+    background: var(--bg-card);
+    border-radius: var(--radius) var(--radius) 0 0;
+    width: 100%; max-width: 420px;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom,0));
+    max-height: 80vh; overflow-y: auto;
+  }
+  .sheet-panel .handle {
+    width: 40px; height: 4px; border-radius: 2px;
+    background: rgba(255,255,255,0.12);
+    margin: 0 auto 16px;
+  }
+  .sheet-panel h2 {
+    font-size: 18px; font-weight: 600; margin-bottom: 12px;
+  }
+
+  /* License section */
+  .license-section {
+    background: var(--bg); border-radius: 12px; padding: 16px;
+    margin-bottom: 16px;
+  }
+  .license-section .status-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .license-badge {
+    font-size: 12px; padding: 3px 10px; border-radius: 20px;
+    font-weight: 600;
+  }
+  .license-badge.premium {
+    background: linear-gradient(135deg, var(--primary), var(--teal));
+    color: white;
+  }
+  .license-badge.free {
+    background: rgba(255,255,255,0.08); color: var(--text-dim);
+  }
+  .license-badge.loading {
+    background: rgba(237,180,88,0.15); color: var(--amber);
+  }
+  .license-input-row {
+    display: flex; gap: 8px;
+  }
+  .license-input-row input {
+    flex: 1; padding: 10px 12px;
+    background: var(--bg-card); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; color: var(--text);
+    font-size: 14px; font-family: var(--font);
+    outline: none;
+  }
+  .license-input-row input:focus {
+    border-color: var(--primary);
+  }
+  .license-input-row button {
+    background: var(--primary); border: none; color: white;
+    padding: 10px 18px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: var(--transition); white-space: nowrap;
+  }
+  .license-input-row button:hover { filter: brightness(1.1); }
+  .license-input-row button:disabled {
+    opacity: 0.4; cursor: not-allowed;
+  }
+  .license-msg {
+    font-size: 12px; margin-top: 8px; padding: 6px 10px;
+    border-radius: 8px;
+  }
+  .license-msg.error {
+    background: rgba(255,107,107,0.12); color: var(--coral);
+  }
+  .license-msg.success {
+    background: rgba(81,207,102,0.12); color: var(--green);
+  }
+  .license-msg.info {
+    background: rgba(124,92,191,0.12); color: var(--primary);
+  }
+
+  /* Settings toggles */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label {
+    font-size: 14px; color: var(--text);
+  }
+  .setting-label small {
+    display: block; font-size: 11px; color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .setting-label .lock-icon {
+    display: inline-block; font-size: 11px; margin-left: 4px;
+    opacity: 0.4;
+  }
+  .toggle-switch {
+    position: relative; width: 44px; height: 24px; flex-shrink: 0;
+    background: rgba(255,255,255,0.08); border-radius: 12px;
+    cursor: pointer; transition: var(--transition);
+  }
+  .toggle-switch.active {
+    background: var(--primary);
+  }
+  .toggle-switch .knob {
+    position: absolute; top: 3px; left: 3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: white; transition: var(--transition);
+  }
+  .toggle-switch.active .knob { left: 23px; }
+  .toggle-switch.disabled {
+    opacity: 0.3; cursor: not-allowed;
+  }
+
+  /* Upgrade prompt */
+  .upgrade-banner {
+    text-align: center; padding: 8px;
+  }
+  .upgrade-banner h2 { font-size: 20px; margin-bottom: 6px; }
+  .upgrade-banner p {
+    font-size: 14px; color: var(--text-dim);
+    margin-bottom: 16px; line-height: 1.5;
+  }
+  .upgrade-btn {
+    background: linear-gradient(135deg, var(--primary), var(--teal));
+    border: none; color: white;
+    padding: 12px 32px; border-radius: 24px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: var(--transition);
+  }
+  .upgrade-btn:hover { transform: scale(1.03); filter: brightness(1.08); }
+  .close-btn {
+    background: var(--bg-card); border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text-dim); padding: 8px 20px; border-radius: 20px;
+    font-size: 13px; cursor: pointer; margin-top: 8px;
+  }
+  .close-btn:hover { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header>
+    <h1>FlowState<span class="header-premium-badge" id="headerBadge" style="display:none;">premium</span></h1>
+    <div class="header-actions">
+      <button class="icon-btn" id="historyBtn" title="History">◉</button>
+      <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
+      <button class="icon-btn" id="clearBtn" title="Reset all">↺</button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- THE RING -->
+    <div class="ring-wrapper" id="ringWrapper">
+      <svg viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring-progress" id="ringProgress"
+          cx="60" cy="60" r="52"
+          stroke-dasharray="326.73" stroke-dashoffset="0"/>
+      </svg>
+      <div class="ring-label">
+        <div class="time-num" id="timeNum">15</div>
+        <span class="time-unit" id="timeUnit">minutes</span>
+        <div class="time-words" id="timeWords">pick your flow</div>
+      </div>
+    </div>
+
+    <!-- TIME BLOCKS -->
+    <div class="blocks-wrapper" id="blocksWrapper"></div>
+
+    <!-- TIME BAR -->
+    <div class="bar-wrapper">
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <div class="bar-labels">
+        <span id="barStart">0</span>
+        <span id="barEnd">15 min</span>
+      </div>
+    </div>
+
+    <!-- PRESETS -->
+    <div class="presets" id="presets">
+      <button class="preset-btn" data-sec="300">5m</button>
+      <button class="preset-btn active" data-sec="900">15m</button>
+      <button class="preset-btn" data-sec="1800" data-premium="1">30m<span class="premium-lock">🔒</span></button>
+      <button class="preset-btn" data-sec="2700" data-premium="1">45m<span class="premium-lock">🔒</span></button>
+      <button class="preset-btn" data-sec="0">custom</button>
+    </div>
+
+    <!-- CUSTOM FIELD -->
+    <div class="custom-field" id="customField">
+      <input type="number" id="customMins" min="1" max="480" value="20" placeholder="min">
+      <span>minutes</span>
+      <button class="apply-btn" id="applyCustom">Set</button>
+      <span class="free-prompt" id="freePrompt">🔒 15 min max on free</span>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <button class="ctrl-btn" id="resetBtn" title="Reset">↺</button>
+      <button class="ctrl-btn primary" id="mainBtn">▶</button>
+    </div>
+
+  </main>
+</div>
+
+<!-- HISTORY PANEL -->
+<div id="historyOverlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);z-index:50;display:none;align-items:flex-end;justify-content:center;">
+  <div style="background:var(--bg-card);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:420px;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0));max-height:60vh;overflow-y:auto;">
+    <div style="width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,0.12);margin:0 auto 16px;"></div>
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:12px;">Your flow history</h2>
+    <div id="historyList" style="font-size:14px;color:var(--text-dim);line-height:1.8;"></div>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settingsOverlay">
+  <div class="sheet-panel">
+    <div class="handle"></div>
+    <h2>Settings</h2>
+
+    <!-- License -->
+    <div class="license-section">
+      <div class="status-row">
+        <span id="licenseStatusLabel" style="font-size:14px;font-weight:500;">Free tier</span>
+        <span class="license-badge free" id="licenseBadge">FREE</span>
+      </div>
+      <div class="license-input-row">
+        <input type="text" id="licenseInput" placeholder="Enter license key..." spellcheck="false" autocomplete="off">
+        <button id="activateBtn">Activate</button>
+      </div>
+      <div id="licenseMsg"></div>
+      <div id="deactivateSection" style="display:none;margin-top:8px;">
+        <button id="deactivateBtn" style="background:none;border:1px solid rgba(255,107,107,0.3);color:var(--coral);padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;">Remove license</button>
+      </div>
+    </div>
+
+    <!-- Toggles (premium-gated) -->
+    <div class="setting-row" id="soundSetting">
+      <div class="setting-label">
+        Timer sounds
+        <small>Gentle chime on completion <span class="lock-icon" id="soundLock">🔒</span></small>
+      </div>
+      <div class="toggle-switch disabled" id="soundToggle">
+        <div class="knob"></div>
+      </div>
+    </div>
+    <div class="setting-row" id="themeSetting">
+      <div class="setting-label">
+        Themes
+        <small>Dark, calm, forest & more <span class="lock-icon" id="themeLock">🔒</span></small>
+      </div>
+      <div class="toggle-switch disabled" id="themeToggle">
+        <div class="knob"></div>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label">
+        About
+        <small>FlowState v1.0 — Visual time blindness timer</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPGRADE PROMPT -->
+<div id="upgradeOverlay">
+  <div class="sheet-panel">
+    <div class="handle"></div>
+    <div class="upgrade-banner">
+      <h2>✨ Unlock FlowState Premium</h2>
+      <p>
+        Longer sessions, custom themes, timer sounds, and more.<br>
+        One purchase. No subscription. No guilt.
+      </p>
+      <a id="purchaseLink" href="#" target="_blank" rel="noopener" style="text-decoration:none;">
+        <button class="upgrade-btn">Get Premium — $0.99</button>
+      </a>
+      <br>
+      <p style="font-size:11px;margin-top:8px;color:var(--text-dim);">
+        Already have a license? Enter it in Settings.
+      </p>
+      <button class="close-btn" id="upgradeClose">Maybe later</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═════════════════════════════════════════════
+   FLOWSTATE — Visual Time Blindness Timer
+   One feature. Done well.
+   ═════════════════════════════════════════════ */
+
+const CIRCUMFERENCE = 2 * Math.PI * 52; // ~326.73
+const CIRCLE_R = 52;
+
+// ━━━ CONSTANTS ━━━
+const FREE_MAX_SEC = 900; // 15 minutes
+const LS_STORE_ID = ''; // ← Set this when you create your Lemon Squeezy store
+const LS_ACTIVATE_URL = 'https://api.lemonsqueezy.com/v1/licenses/activate';
+const LS_VALIDATE_URL = 'https://api.lemonsqueezy.com/v1/licenses/validate';
+const LS_DEACTIVATE_URL = 'https://api.lemonsqueezy.com/v1/licenses/deactivate';
+
+// ━━━ STATE ━━━
+const KEY = 'flowstate-v1';
+let totalSec = FREE_MAX_SEC;
+let remainingSec = FREE_MAX_SEC;
+let running = false;
+let paused = false;
+let completed = false;
+let timerStart = null;
+let pauseStart = null;
+let history = [];
+let intervalId = null;
+
+// Premium state
+let premium = false;
+let licenseKey = '';
+let instanceName = '';
+
+// DOM refs
+const $ring = document.getElementById('ringWrapper');
+const $progress = document.getElementById('ringProgress');
+const $timeNum = document.getElementById('timeNum');
+const $timeUnit = document.getElementById('timeUnit');
+const $timeWords = document.getElementById('timeWords');
+const $barFill = document.getElementById('barFill');
+const $barEnd = document.getElementById('barEnd');
+const $blocks = document.getElementById('blocksWrapper');
+const $mainBtn = document.getElementById('mainBtn');
+const $resetBtn = document.getElementById('resetBtn');
+const $clearBtn = document.getElementById('clearBtn');
+const $historyBtn = document.getElementById('historyBtn');
+const $settingsBtn = document.getElementById('settingsBtn');
+const $presets = document.getElementById('presets');
+const $customField = document.getElementById('customField');
+const $customMins = document.getElementById('customMins');
+const $applyCustom = document.getElementById('applyCustom');
+const $freePrompt = document.getElementById('freePrompt');
+const $historyOverlay = document.getElementById('historyOverlay');
+const $historyList = document.getElementById('historyList');
+const $settingsOverlay = document.getElementById('settingsOverlay');
+const $upgradeOverlay = document.getElementById('upgradeOverlay');
+const $upgradeClose = document.getElementById('upgradeClose');
+const $purchaseLink = document.getElementById('purchaseLink');
+const $licenseInput = document.getElementById('licenseInput');
+const $activateBtn = document.getElementById('activateBtn');
+const $deactivateBtn = document.getElementById('deactivateBtn');
+const $deactivateSection = document.getElementById('deactivateSection');
+const $licenseMsg = document.getElementById('licenseMsg');
+const $licenseBadge = document.getElementById('licenseBadge');
+const $licenseStatusLabel = document.getElementById('licenseStatusLabel');
+const $headerBadge = document.getElementById('headerBadge');
+const $soundToggle = document.getElementById('soundToggle');
+const $themeToggle = document.getElementById('themeToggle');
+const $soundLock = document.getElementById('soundLock');
+const $themeLock = document.getElementById('themeLock');
+
+// ━━━ PERSISTENCE ━━━
+function loadState() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d) {
+      history = d.history || [];
+      // License
+      if (d.licenseKey) {
+        licenseKey = d.licenseKey;
+        instanceName = d.instanceName || '';
+        // Don't auto-validate — do it in init
+      }
+    }
+  } catch(e) {}
+}
+function saveState() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({
+      history,
+      licenseKey,
+      instanceName,
+    }));
+  } catch(e) {}
+}
+
+// ━━━ PREMIUM / LICENSE ━━━
+function isPremium() {
+  return premium;
+}
+
+function generateInstanceName() {
+  return 'flowstate-' + Array.from({length: 8}, () =>
+    Math.floor(Math.random() * 16).toString(16)
+  ).join('');
+}
+
+function setPremiumState(val) {
+  premium = val;
+  updatePremiumUI();
+}
+
+function updatePremiumUI() {
+  // Header badge
+  $headerBadge.style.display = premium ? 'inline' : 'none';
+
+  // License section in settings
+  if (premium) {
+    $licenseBadge.textContent = 'PREMIUM';
+    $licenseBadge.className = 'license-badge premium';
+    $licenseStatusLabel.textContent = 'Premium active';
+    $deactivateSection.style.display = 'block';
+    $activateBtn.textContent = 'Activate';
+    $activateBtn.disabled = false;
+  } else if (licenseKey) {
+    $licenseBadge.textContent = 'INVALID';
+    $licenseBadge.className = 'license-badge free';
+    $licenseStatusLabel.textContent = 'License invalid or expired';
+    $deactivateSection.style.display = 'block';
+  } else {
+    $licenseBadge.textContent = 'FREE';
+    $licenseBadge.className = 'license-badge free';
+    $licenseStatusLabel.textContent = 'Free tier';
+    $deactivateSection.style.display = 'none';
+    $activateBtn.textContent = 'Activate';
+    $activateBtn.disabled = false;
+  }
+
+  // Lock/unlock premium features in settings
+  if (premium) {
+    $soundToggle.classList.remove('disabled');
+    $soundLock.style.display = 'none';
+    $themeToggle.classList.remove('disabled');
+    $themeLock.style.display = 'none';
+  } else {
+    $soundToggle.classList.add('disabled');
+    $soundLock.style.display = 'inline';
+    $themeToggle.classList.add('disabled');
+    $themeLock.style.display = 'inline';
+  }
+
+  // Update preset lock states
+  updatePresetLocks();
+
+  // If currently on a premium duration as free, reset to 15min
+  if (!premium && totalSec > FREE_MAX_SEC) {
+    setDuration(FREE_MAX_SEC);
+  }
+}
+
+function updatePresetLocks() {
+  $presets.querySelectorAll('.preset-btn').forEach(btn => {
+    const sec = parseInt(btn.dataset.sec);
+    if (sec > FREE_MAX_SEC) {
+      btn.classList.toggle('locked', !premium);
+    } else {
+      btn.classList.remove('locked');
+    }
+  });
+  // Custom field hint
+  $freePrompt.classList.toggle('visible', !premium);
+}
+
+function showLicenseMsg(text, type) {
+  $licenseMsg.textContent = text;
+  $licenseMsg.className = 'license-msg ' + type;
+}
+
+function clearLicenseMsg() {
+  $licenseMsg.textContent = '';
+  $licenseMsg.className = 'license-msg';
+}
+
+async function activateLicense(key) {
+  if (!LS_STORE_ID) {
+    showLicenseMsg('No store configured. Set LS_STORE_ID in code.', 'error');
+    return false;
+  }
+  if (!key || key.trim().length < 10) {
+    showLicenseMsg('Enter a valid license key.', 'error');
+    return false;
+  }
+  key = key.trim();
+
+  $activateBtn.disabled = true;
+  $activateBtn.textContent = 'Verifying...';
+  $licenseBadge.textContent = 'CHECKING';
+  $licenseBadge.className = 'license-badge loading';
+  showLicenseMsg('Validating license key...', 'info');
+
+  try {
+    // Generate instance name on first activation
+    if (!instanceName) instanceName = generateInstanceName();
+
+    const res = await fetch(LS_ACTIVATE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        license_key: key,
+        instance_name: instanceName,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (data.activated && data.valid) {
+      // Success!
+      licenseKey = key;
+      saveState();
+      setPremiumState(true);
+      showLicenseMsg('✓ Premium activated! Enjoy unlimited FlowState.', 'success');
+      $licenseBadge.textContent = 'PREMIUM';
+      $licenseBadge.className = 'license-badge premium';
+      $licenseStatusLabel.textContent = 'Premium active';
+      $deactivateSection.style.display = 'block';
+    } else if (data.error) {
+      showLicenseMsg(data.error, 'error');
+      $licenseBadge.textContent = 'ERROR';
+      $licenseBadge.className = 'license-badge free';
+    } else {
+      showLicenseMsg('License key is invalid or expired.', 'error');
+      $licenseBadge.textContent = 'INVALID';
+      $licenseBadge.className = 'license-badge free';
+    }
+  } catch(e) {
+    showLicenseMsg('Network error. Check your connection and try again.', 'error');
+    $licenseBadge.textContent = 'ERROR';
+    $licenseBadge.className = 'license-badge free';
+  }
+
+  $activateBtn.disabled = false;
+  $activateBtn.textContent = 'Activate';
+}
+
+async function validateExistingLicense() {
+  if (!licenseKey || !LS_STORE_ID) return false;
+
+  try {
+    const res = await fetch(LS_VALIDATE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        license_key: licenseKey,
+        instance_name: instanceName,
+      }),
+    });
+    const data = await res.json();
+    if (data.valid) {
+      setPremiumState(true);
+      return true;
+    }
+  } catch(e) {
+    // Offline — assume valid if we already had a key
+    setPremiumState(true);
+    return true;
+  }
+  return false;
+}
+
+async function deactivateLicense() {
+  if (!licenseKey || !LS_STORE_ID) return;
+
+  try {
+    await fetch(LS_DEACTIVATE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        license_key: licenseKey,
+        instance_name: instanceName,
+      }),
+    });
+  } catch(e) {
+    // Continue even if deactivation fails (network issue)
+  }
+
+  licenseKey = '';
+  instanceName = '';
+  saveState();
+  setPremiumState(false);
+  showLicenseMsg('License removed.', 'info');
+  $deactivateSection.style.display = 'none';
+  $licenseBadge.textContent = 'FREE';
+  $licenseBadge.className = 'license-badge free';
+  $licenseStatusLabel.textContent = 'Free tier';
+}
+
+// ━━━ CORE: UPDATE DISPLAY ━━━
+function update() {
+  if (remainingSec <= 0 && completed) {
+    renderComplete();
+    return;
+  }
+
+  const progress = totalSec > 0 ? 1 - (remainingSec / totalSec) : 0;
+
+  // Ring
+  $progress.style.strokeDashoffset = CIRCUMFERENCE * progress;
+
+  // Color
+  let color;
+  if (progress < 0.33) color = 'var(--teal)';
+  else if (progress < 0.66) color = 'var(--amber)';
+  else color = 'var(--coral)';
+  $progress.style.stroke = color;
+
+  // Time bar
+  $barFill.style.width = (progress * 100) + '%';
+  $barFill.style.background = color;
+
+  // Label
+  const m = Math.floor(remainingSec / 60);
+  const s = remainingSec % 60;
+  $timeNum.textContent = m;
+  $timeUnit.textContent = `${m === 1 ? 'minute' : 'minutes'}`;
+  $barEnd.textContent = `${m} min`;
+
+  // Time blocks
+  updateBlocks(progress);
+
+  // Words
+  let words = 'pick your flow';
+  if (running || paused) {
+    if (progress < 0.2) words = 'just starting';
+    else if (progress < 0.4) words = 'you got this';
+    else if (progress < 0.6) words = 'keep going';
+    else if (progress < 0.8) words = 'almost there';
+    else words = 'winding down';
+  }
+  if (paused) words = 'paused';
+  $timeWords.textContent = words;
+
+  // Completion
+  $ring.classList.remove('completed');
+}
+
+// ━━━ TIME BLOCKS ━━━
+const BLOCKS = 12;
+function renderBlocks() {
+  $blocks.innerHTML = '';
+  for (let i = 0; i < BLOCKS; i++) {
+    const b = document.createElement('div');
+    b.className = 'block';
+    b.dataset.idx = i;
+    $blocks.appendChild(b);
+  }
+}
+function updateBlocks(progress) {
+  const filled = Math.floor(progress * BLOCKS);
+  const active = Math.min(filled, BLOCKS - 1);
+  $blocks.querySelectorAll('.block').forEach((b, i) => {
+    b.classList.toggle('filled', i < filled);
+    b.classList.toggle('active', i === active && running);
+    b.classList.toggle('gone', i < filled);
+  });
+}
+
+// ━━━ COMPLETE ━━━
+function renderComplete() {
+  $progress.style.stroke = 'var(--green)';
+  $barFill.style.width = '100%';
+  $barFill.style.background = 'var(--green)';
+  $timeNum.innerHTML = '✨';
+  $timeUnit.textContent = 'done';
+  $timeWords.textContent = 'nice focus';
+  $ring.classList.add('completed');
+  updateBlocks(1);
+}
+
+// ━━━ TIMER LOGIC ━━━
+function startTimer() {
+  if (completed) { resetTimer(); return; }
+  if (remainingSec <= 0) { resetTimer(); return; }
+
+  if (paused && pauseStart) {
+    const elapsed = pauseStart - timerStart;
+    timerStart = Date.now() - elapsed;
+    pauseStart = null;
+    paused = false;
+  } else {
+    timerStart = Date.now();
+    pauseStart = null;
+    paused = false;
+  }
+
+  running = true;
+  $mainBtn.textContent = '⏸';
+
+  if (intervalId) clearInterval(intervalId);
+  intervalId = setInterval(() => {
+    const elapsed = (Date.now() - timerStart) / 1000;
+    remainingSec = Math.max(0, totalSec - elapsed);
+    update();
+
+    if (remainingSec <= 0) {
+      clearInterval(intervalId);
+      intervalId = null;
+      running = false;
+      completed = true;
+      logSession(totalSec, true);
+      renderComplete();
+      $mainBtn.textContent = '↺';
+      $timeWords.textContent = 'nice focus';
+    }
+  }, 150);
+}
+
+function pauseTimer() {
+  if (!running) return;
+  running = false;
+  paused = true;
+  pauseStart = Date.now();
+  if (intervalId) { clearInterval(intervalId); intervalId = null; }
+  $mainBtn.textContent = '▶';
+  update();
+}
+
+function resetTimer() {
+  if (intervalId) { clearInterval(intervalId); intervalId = null; }
+  running = false;
+  paused = false;
+  completed = false;
+  remainingSec = totalSec;
+  timerStart = null;
+  pauseStart = null;
+  $mainBtn.textContent = '▶';
+  $ring.classList.remove('completed');
+  if (remainingSec > 0) logSession(totalSec - remainingSec, false);
+  update();
+}
+
+function setDuration(sec) {
+  if (sec <= 0) return;
+
+  // Free tier enforcement
+  if (!isPremium() && sec > FREE_MAX_SEC) {
+    showUpgradePrompt();
+    return;
+  }
+
+  if (intervalId) { clearInterval(intervalId); intervalId = null; }
+  totalSec = sec;
+  remainingSec = sec;
+  running = false;
+  paused = false;
+  completed = false;
+  timerStart = null;
+  pauseStart = null;
+  $mainBtn.textContent = '▶';
+  $ring.classList.remove('completed');
+  update();
+  highlightPreset(sec);
+}
+
+function logSession(durationSec, completedFlag) {
+  const today = new Date().toISOString().slice(0, 10);
+  history.push({ date: today, durationSec, completed: completedFlag });
+  saveState();
+}
+
+// ━━━ PRESETS ━━━
+function highlightPreset(sec) {
+  $presets.querySelectorAll('.preset-btn').forEach(b => {
+    const val = parseInt(b.dataset.sec);
+    b.classList.toggle('active', val === sec || (val === 0 && ![300,900,1800,2700].includes(sec)));
+  });
+  $customField.classList.toggle('open', ![300,900,1800,2700].includes(sec));
+}
+
+$presets.addEventListener('click', e => {
+  const btn = e.target.closest('.preset-btn');
+  if (!btn) return;
+  const sec = parseInt(btn.dataset.sec);
+
+  // Premium lock click → show upgrade
+  if (sec > FREE_MAX_SEC && !isPremium()) {
+    showUpgradePrompt();
+    return;
+  }
+
+  if (sec === 0) {
+    highlightPreset(0);
+    $customMins.focus();
+    return;
+  }
+  if (running || paused) resetTimer();
+  setDuration(sec);
+});
+
+$applyCustom.addEventListener('click', () => {
+  const mins = parseInt($customMins.value);
+  if (isNaN(mins) || mins < 1 || mins > 480) return;
+  const sec = mins * 60;
+  // Free tier check
+  if (!isPremium() && sec > FREE_MAX_SEC) {
+    $customMins.value = Math.floor(FREE_MAX_SEC / 60);
+    showUpgradePrompt();
+    return;
+  }
+  if (running || paused) resetTimer();
+  setDuration(sec);
+});
+
+$customMins.addEventListener('keydown', e => {
+  if (e.key === 'Enter') $applyCustom.click();
+});
+
+// ━━━ MAIN BUTTON ━━━
+$mainBtn.addEventListener('click', () => {
+  if (completed) { resetTimer(); return; }
+  if (running) pauseTimer();
+  else startTimer();
+});
+
+// ━━━ RESET ━━━
+$resetBtn.addEventListener('click', resetTimer);
+
+// ━━━ KEYBOARD ━━━
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === ' ' || e.key === 'Space') {
+    e.preventDefault();
+    $mainBtn.click();
+  }
+  if (e.key === 'r' || e.key === 'R') $resetBtn.click();
+});
+
+// ━━━ HISTORY ━━━
+function renderHistory() {
+  const recent = [...history].reverse().slice(0, 50);
+  if (recent.length === 0) {
+    $historyList.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-dim);">No sessions yet.<br>Run a timer to start building flow.</div>';
+    return;
+  }
+  const totalSessions = history.length;
+  const completedSessions = history.filter(h => h.completed).length;
+  const totalMinutes = Math.round(history.reduce((sum, h) => sum + h.durationSec, 0) / 60);
+
+  let html = `
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <div style="flex:1;background:var(--bg);border-radius:10px;padding:10px;text-align:center;">
+        <div style="font-size:20px;font-weight:600;color:var(--teal);">${totalSessions}</div>
+        <div style="font-size:11px;color:var(--text-dim);">sessions</div>
+      </div>
+      <div style="flex:1;background:var(--bg);border-radius:10px;padding:10px;text-align:center;">
+        <div style="font-size:20px;font-weight:600;color:var(--amber);">${totalMinutes}</div>
+        <div style="font-size:11px;color:var(--text-dim);">minutes</div>
+      </div>
+      <div style="flex:1;background:var(--bg);border-radius:10px;padding:10px;text-align:center;">
+        <div style="font-size:20px;font-weight:600;color:var(--green);">${completedSessions}</div>
+        <div style="font-size:11px;color:var(--text-dim);">completed</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--text-dim);margin-bottom:6px;">Recent sessions:</div>
+  `;
+  recent.slice(0, 20).forEach(h => {
+    const m = Math.round(h.durationSec / 60);
+    const label = h.completed ? '✓' : '—';
+    html += `<div style="display:flex;justify-content:space-between;padding:2px 0;">
+      <span>${h.date}</span>
+      <span>${m} min ${label}</span>
+    </div>`;
+  });
+  $historyList.innerHTML = html;
+}
+
+$historyBtn.addEventListener('click', () => {
+  $historyOverlay.style.display = 'flex';
+  renderHistory();
+});
+$historyOverlay.addEventListener('click', e => {
+  if (e.target === $historyOverlay) $historyOverlay.style.display = 'none';
+});
+
+// ━━━ CLEAR ━━━
+$clearBtn.addEventListener('click', () => {
+  if (confirm('Clear all timer history?')) {
+    history = [];
+    saveState();
+  }
+});
+
+// ━━━ SETTINGS ━━━
+$settingsBtn.addEventListener('click', () => {
+  $licenseInput.value = '';
+  clearLicenseMsg();
+  $settingsOverlay.classList.add('open');
+});
+
+$settingsOverlay.addEventListener('click', e => {
+  if (e.target === $settingsOverlay) $settingsOverlay.classList.remove('open');
+});
+
+// ━━━ LICENSE ACTIVATION ━━━
+$activateBtn.addEventListener('click', () => activateLicense($licenseInput.value));
+$licenseInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') activateLicense($licenseInput.value);
+});
+$deactivateBtn.addEventListener('click', deactivateLicense);
+
+// ━━━ UPGRADE PROMPT ━━━
+function showUpgradePrompt() {
+  $upgradeOverlay.classList.add('open');
+}
+
+$upgradeClose.addEventListener('click', () => {
+  $upgradeOverlay.classList.remove('open');
+});
+$upgradeOverlay.addEventListener('click', e => {
+  if (e.target === $upgradeOverlay) $upgradeOverlay.classList.remove('open');
+  if (e.target.classList.contains('upgrade-btn')) $upgradeOverlay.classList.remove('open');
+});
+
+// ━━━ SOUND & THEME TOGGLES (premium stubs) ━━━
+$soundToggle.addEventListener('click', () => {
+  if (!isPremium()) { showUpgradePrompt(); return; }
+  $soundToggle.classList.toggle('active');
+});
+$themeToggle.addEventListener('click', () => {
+  if (!isPremium()) { showUpgradePrompt(); return; }
+  $themeToggle.classList.toggle('active');
+});
+
+// ━━━ INIT ━━━
+async function init() {
+  loadState();
+
+  // Try to validate existing license key
+  if (licenseKey && LS_STORE_ID) {
+    await validateExistingLicense();
+  }
+
+  renderBlocks();
+  updatePremiumUI();
+  setDuration(FREE_MAX_SEC);
+  update();
+}
+
+init();
+</script>
+</body>
+</html>
